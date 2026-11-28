@@ -1,0 +1,59 @@
+name: genie
+services:
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      GENIE_API_TOKEN: ${GENIE_API_TOKEN:?Create .env using ./scripts/setup.sh}
+      GENIE_TOKEN_ENCRYPTION_KEY: ${GENIE_TOKEN_ENCRYPTION_KEY:?Create .env using ./scripts/setup.sh}
+      GENIE_DB: /data/genie.sqlite3
+      GENIE_LLM_PROVIDER: ${GENIE_LLM_PROVIDER:-ollama}
+      GENIE_MODEL: ${GENIE_MODEL:-llama3.2:3b}
+      GENIE_LLM_BASE_URL: ${GENIE_LLM_BASE_URL:-}
+      GENIE_LLM_API_KEY: ${GENIE_LLM_API_KEY:-}
+      OLLAMA_URL: ${OLLAMA_URL:-http://ollama:11434}
+      GENIE_PUBLIC_URL: ${GENIE_PUBLIC_URL:-http://127.0.0.1:8765}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      TZ: ${TZ:-America/Chicago}
+    volumes: [genie_data:/data]
+    ports: ['127.0.0.1:8765:8000']
+    networks: [genie_private]
+    restart: unless-stopped
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+  worker:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    command: ["python", "-m", "genie.worker"]
+    environment:
+      GENIE_DB: /data/genie.sqlite3
+      GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+      UPSTREAM_CHECK_INTERVAL_HOURS: ${UPSTREAM_CHECK_INTERVAL_HOURS:-24}
+    volumes: [genie_data:/data]
+    networks: [genie_private]
+    depends_on: [api]
+    restart: unless-stopped
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+  web:
+    build:
+      context: ./frontend
+    ports: ['127.0.0.1:8787:80']
+    depends_on: [api]
+    networks: [genie_private]
+    restart: unless-stopped
+    security_opt: [no-new-privileges:true]
+  ollama:
+    image: ${OLLAMA_IMAGE:-ollama/ollama:latest}
+    volumes: [ollama_models:/root/.ollama]
+    expose: ['11434']
+    networks: [genie_private]
+    restart: unless-stopped
+networks:
+  genie_private: {}
+volumes:
+  genie_data: {}
+  ollama_models: {}

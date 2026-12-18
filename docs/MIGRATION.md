@@ -1,13 +1,20 @@
-# Migrating an existing local deployment to Genie
+# Upgrade / migration to Genie v0.6.0
 
-A rename of the Python module, Docker Compose project, environment keys and SQLite filename is **not** a data migration. To preserve existing conversation history and OAuth tokens, follow an explicit, backed-up procedure. Fresh installations do not need this.
+Extract v0.6.0 beside the existing installation and run:
 
-1. **Stop the legacy stack**. Back up its SQLite volume and keep the old `.env` in a secure location. Do not delete any legacy volume.
-2. Run `./scripts/setup.sh` in the new Genie tree. It generates new `GENIE_*` values.
-3. If you need the old Gmail/Calendar token store, copy the former encryption key into `GENIE_TOKEN_ENCRYPTION_KEY`. **Do not rotate it until tokens have been reconnected.** Otherwise the encrypted credentials will be unreadable.
-4. While services are stopped, copy the legacy SQLite DB into the new `genie_genie_data` volume as `/data/genie.sqlite3`, then set ownership to the container's UID 10001. This requires an explicit local Docker command appropriate to your host and actual legacy volume names.
-5. Start the Genie services; verify conversations, connections, and worker status before removing legacy resources.
-6. Update Google OAuth redirect configuration to `http://127.0.0.1:8765/api/google/callback`. Re-consent if necessary.
-7. **Never use `docker compose down -v` on an unbacked-up system.** It deletes persistent volumes.
+```bash
+cd Genie-AI
+./scripts/upgrade_v060.sh ~/test-ai/Genie-AI
+```
 
-This repository intentionally ships no legacy archive or hidden migration process, so it cannot silently modify an old instance.
+The upgrader preserves the target `.env`, `.git`, SQLite data volume, Ollama model volume, FreeLLMAPI data volume and existing provider selection. It never uses `docker compose down -v`.
+
+It supports a direct upgrade from the last confirmed v0.4.x installation as well as v0.5.x. It appends only missing v0.5.1 FreeLLMAPI compatibility settings and `GENIE_VOICE_*` defaults. Existing values—including `GENIE_API_TOKEN`, `GENIE_TOKEN_ENCRYPTION_KEY`, provider credentials and model/provider selection—remain unchanged.
+
+Voice is a separate **Windows host companion**. The Docker upgrade does not install microphone drivers or host Python packages automatically. After the Docker/API upgrade, optionally run in Windows PowerShell:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\setup_voice_windows.ps1 -FixMicLevel -WarmModel
+```
+
+The voice companion reads the existing `.env` and authenticates to the same local Genie API. No second Genie/OpenJarvis deployment is created.

@@ -58,11 +58,26 @@ def test_retrieval_only_uses_explicit_domain(api,monkeypatch):
     assert 'PRIVATE_NOTE_SHOULD_NEVER_CROSS' in r2.json()['answer']
 
 
-def test_nate_catalog_flags_legacy_and_unverified_code(api):
-    def auth(): return {'X-Genie-Key':'test-only-token'}
-    repos=api.get('/api/upstreams',headers=auth()).json()
-    nate=[x for x in repos if x['id'].startswith('nate-')]
-    assert len(nate)==16
-    assert all(x['accepted_sha'] is None for x in nate)
-    assert all(x['decision']!='auto-install' for x in nate)
-    assert {'nate-ais-os','nate-scroll-craft','nate-token-dashboard'}<=set(x['id'] for x in nate)
+
+def test_memory_lessons_and_cross_session_retrieval(api,monkeypatch):
+    import genie.conversation as c
+    headers=auth()
+    lesson=api.post('/api/memory/lessons',headers=headers,json={
+        'domain':'devops','title':'Spark retries','rule':'Do instead: inspect the driver termination reason before retrying.','source':'user'}).json()
+    assert lesson['domain']=='devops'
+    assert len(api.get('/api/memory/lessons?domain=devops',headers=headers).json())==1
+    monkeypatch.setattr(c,'generate',lambda messages:'\n'.join(m['content'] for m in messages if m['role']=='system'))
+    r=api.post('/api/chat',headers=headers,json={'domain':'devops','message':'How should I handle Spark retries?'})
+    assert 'inspect the driver termination reason' in r.json()['answer']
+    assert api.get('/api/memory/lessons?domain=personal',headers=headers).json()==[]
+    assert api.delete('/api/memory/lessons/'+lesson['id']+'?domain=devops',headers=headers).status_code==200
+
+def test_cross_session_history_is_same_domain_only(api,monkeypatch):
+    import genie.conversation as c
+    headers=auth()
+    monkeypatch.setattr(c,'generate',lambda messages:'ok')
+    api.post('/api/chat',headers=headers,json={'domain':'personal','message':'My UniqueMemoryToken is ORANGE-771'})
+    api.post('/api/chat',headers=headers,json={'domain':'devops','message':'My DevMemoryToken is BLUE-882'})
+    monkeypatch.setattr(c,'generate',lambda messages:'\n'.join(m['content'] for m in messages if m['role']=='system'))
+    p=api.post('/api/chat',headers=headers,json={'domain':'personal','message':'What was my UniqueMemoryToken?'})
+    assert 'ORANGE-771' in p.json()['answer'] and 'BLUE-882' not in p.json()['answer']

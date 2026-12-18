@@ -1,24 +1,21 @@
-# Genie AI 0.4.0 — source package
+# Genie v0.6.0 release notes
 
-**This archive contains Git-ready source code only**. It excludes `.git`, `.env`, caches and credentials. No code was pushed to GitHub and no pull request was created.
+## Open Ultron voice upgrade
 
-## Included
+Genie now includes a real Windows host-side voice companion adapted from `thiruking/ultron-voice` (Apache-2.0), without running a second OpenJarvis assistant.
 
-- One existing unified Genie API and React frontend, with SQLite and Docker Compose.
-- 80 **original, first-party instruction guides** for projects under the GitHub owners `ahmed-alnassif` (62) and `nateherkai` (18).
-- Complete capability catalog (80) and upstream watch registry (91, including 11 earlier sources).
-- New original Genie APIs for capability discovery, safe integration plans, provider-reported model usage, cooperative resource leases.
-- Expanded React UI, license provenance matrix, integration review matrix, updated source hygiene scan and CI tasks.
+New functionality:
 
-## Not included
+- local faster-whisper speech-to-text;
+- configurable `Genie` wake phrase with fuzzy STT tolerance;
+- microphone quiet-speech gain;
+- TTS echo-tail suppression so Genie does not answer itself;
+- offline host TTS through `pyttsx3`;
+- Windows microphone capture-level repair script;
+- local model-free time/date/system/battery intents;
+- secret, API-key, OTP/PIN and Luhn-valid card redaction before voice text reaches the model path;
+- `/api/voice/status` and `/api/voice/heartbeat`;
+- Voice status page in the React UI;
+- selective review of all 228 public repositories under the `thiruking` account.
 
-- Third-party repositories' executable source, dependencies, Android APKs, kernel modules, Claude plugins, 3D Brain renderer, images or model weights.
-- Credentials, OAuth access, operational cloud services, or privileged execution.
-
-## Verification snapshot
-
-32 backend tests passed, static hygiene scan found no matching patterns in 110 checked files, Compose YAML and TSX syntax passed. React production build, Docker deployment and dependency CVE audits were not verified offline. **Do not treat this as a production security certification.**
-
-## Manual publishing
-
-See [`docs/GITHUB_PUBLISHING.md`](docs/GITHUB_PUBLISHING.md) for a safe procedure to upload to your private `rajasekhar2790/Genie-AI` repository without overwriting unexpected remote history.
+Genie intentionally did **not** enable Ultron's PC mutation tools or duplicate OmniRoute/OpenJarvis memory/agent services. Existing Ollama, FreeLLMAPI, Genie memory and approval boundaries remain authoritative.

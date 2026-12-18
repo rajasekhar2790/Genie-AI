@@ -48,3 +48,12 @@ This configuration is local-machine-only. For an iPhone or another PC, use a pro
 ## Google OAuth
 
 Open [Google Connections](GOOGLE_CONNECTIONS.md) after confirming your API URL and consent screen configuration.
+
+## Enable FreeLLMAPI
+
+v0.6.0 retains the isolated gateway with the rest of the Compose stack. Its dashboard is localhost-only at `http://127.0.0.1:3001`. After adding provider keys there, run `./scripts/configure_freellmapi.sh` to switch Genie from its current model provider to the gateway. This does not delete Ollama models or Genie data.
+
+
+## Windows voice companion
+
+After the Docker stack is healthy, optionally install the host-side microphone companion from Windows PowerShell with `scripts/setup_voice_windows.ps1`. It is deliberately not a Compose service because WSL/Docker should not own the Windows audio endpoint. See `VOICE_DESKTOP.md`.

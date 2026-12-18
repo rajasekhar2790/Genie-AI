@@ -34,3 +34,7 @@ Genie uses the projects below as provenance/inspiration for local adapters. This
 | [tashfeenahmed/freellmapi](https://github.com/tashfeenahmed/freellmapi) | MIT | Pinned v0.16.57 isolated Docker service plus Genie provider/skill adapter; provider keys stay in its own encrypted data store |
 
 Claude-Mem is represented by native Genie memory behavior rather than its separate worker/database. Napkin is represented by native persistent lessons. Copyleft or unclear-license sources are especially not copied wholesale.
+
+## License scope and release review (2026-12-18)
+
+Genie's first-party source is Apache-2.0. The retained Ultron/OpenJarvis attribution is in the root NOTICE; its Apache-2.0 LICENSE and NOTICE were verified at the pinned Ultron commit listed in the license matrix. FreeLLMAPI's MIT license was verified at tag v0.16.57 and is reproduced in `docs/licenses/FreeLLMAPI-MIT.txt`; it remains a separately obtained service. External guidance references are not a grant of rights to upstream software. Unverified or copyleft source may not be copied into the Apache-licensed source without a separate compatibility review. Third-party packages, container images and model weights retain their own terms. This is a source-level review, not an exhaustive transitive dependency or legal certification.

@@ -27,3 +27,11 @@ Knowledge notes are stored in the Genie's local SQLite volume in plaintext. Prot
 - `/api/leases` provides cooperative, short-lived resource leases for **clients that voluntarily use it**. It does not intercept all file writes or protect against malicious software.
 - `/api/telemetry/summary` exposes provider-reported token counts without saving prompts in the usage table.
 - `scripts/security_check.py` is a limited static secret/pattern check, **not a comprehensive CVE scan**. GitHub CI is configured to run pip-audit and npm audit on an internet-connected runner. No passing dependency-CVE result is claimed from the offline packaging environment.
+
+## FreeLLMAPI boundary
+
+- The gateway is pinned to `ghcr.io/tashfeenahmed/freellmapi:v0.16.57` and bound to `127.0.0.1:3001`.
+- `FREELLMAPI_ENCRYPTION_KEY` is generated separately from `GENIE_TOKEN_ENCRYPTION_KEY`.
+- Individual provider keys belong in the FreeLLMAPI dashboard/database, not Genie's `.env`.
+- Genie stores only `GENIE_FREELLMAPI_API_KEY`, the local unified gateway token.
+- Do not set a public host bind without a separate TLS/auth/network-control design.

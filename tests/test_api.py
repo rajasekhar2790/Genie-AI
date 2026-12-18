@@ -27,10 +27,13 @@ def test_health_is_public_and_api_is_private(api):
 def test_registry_and_first_party_skills(api):
     r=api.get('/api/upstreams',headers=auth())
     assert r.status_code==200
-    assert len(r.json())==91
+    assert len(r.json())==26
     assert 'openjarvis' in {s['id'] for s in r.json()}
-    names={s['id'] for s in api.get('/api/skills',headers=auth()).json()}
-    assert {'incident-triage','prompt-crafter','personal-organizer'}<=names
+    items=api.get('/api/skills',headers=auth()).json()
+    names={s['id'] for s in items}
+    assert len(items)==91
+    assert {'incident-triage','prompt-crafter','personal-organizer','remotion-create','replica-recon','founder-board','napkin','ponytail','claude-mem','freellmapi-router','ultron-local-voice','ultron-voice-privacy'}<=names
+    assert all(s['runtime_installed'] for s in items)
 
 def test_conversation_and_domain_isolation(api,monkeypatch):
     monkeypatch.setattr('genie.conversation.generate', lambda messages: 'Mock model answer')

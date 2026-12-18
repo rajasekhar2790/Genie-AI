@@ -1,13 +1,14 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 
 type Domain = 'personal' | 'devops';
-type View = 'chat' | 'knowledge' | 'skills' | 'capabilities' | 'usage' | 'upstreams' | 'connections';
+type View = 'chat' | 'knowledge' | 'skills' | 'capabilities' | 'usage' | 'voice' | 'upstreams' | 'connections';
 type Message = {role: 'user' | 'assistant'; body: string};
-type Skill = {id:string; domain:string; description:string; ready:boolean};
+type Skill = {id:string; domain:string; description:string; ready:boolean; origin?:string; source_repo?:string|null; runtime?:string; runtime_installed?:boolean};
 type Upstream = {id:string; repo:string; kind:string; license:string; decision:string; accepted_sha?:string; seen_sha?:string; last_checked?:number};
 type Capability = {id:string;name:string;owner:string;repo:string;category:string;license:string;risk:string;execution_policy:string;adapter:string;fork:boolean;runtime_installed:boolean;guide_installed:boolean;license_verification:string};
 type Usage = {domain:Domain;verified_events:number;providers:{provider:string;model:string;calls:number;input_tokens:number;output_tokens:number;avg_latency_ms:number|null}[];note:string};
 type GoogleStatus = {configured:boolean; gmail:string; calendar:string};
+type VoiceStatus = {enabled:boolean;architecture:string;connected:boolean;last_seen_seconds_ago:number|null;wake_word:string;stt_model:string;privacy:string;echo_tail_seconds:number;client?:string|null;client_version?:string|null};
 type Job = {id:string;category:string;status:string;result:string;created_at:number};
 type KnowledgeNote = {id:string;domain:Domain;title:string;body:string;kind:string;source_url?:string|null};
 type KnowledgeLink = {id:string;from_id:string;to_id:string;relation:string};
@@ -33,6 +34,7 @@ export default function App() {
   const [upstreams,setUpstreams] = useState<Upstream[]>([]);
   const [jobs,setJobs] = useState<Job[]>([]);
   const [google,setGoogle] = useState<GoogleStatus|null>(null);
+  const [voiceStatus,setVoiceStatus] = useState<VoiceStatus|null>(null);
   const [notice,setNotice] = useState('');
   const [notes,setNotes] = useState<KnowledgeNote[]>([]);
   const [graph,setGraph] = useState<KnowledgeGraph|null>(null);
@@ -67,16 +69,17 @@ export default function App() {
   const refresh = useCallback(async () => {
     if (!session) return;
     try {
-      const [s,u,j,g,n,kg,a,cp,us]=await Promise.all([
+      const [s,u,j,g,n,kg,a,cp,us,vs]=await Promise.all([
         call<Skill[]>('/skills'),call<Upstream[]>('/upstreams'),
         call<Job[]>('/jobs'),call<GoogleStatus>('/google/status'),
         call<KnowledgeNote[]>('/knowledge/notes?domain='+domain),
         call<KnowledgeGraph>('/knowledge/graph?domain='+domain),
         call<Assessment>('/assessment?domain='+domain),
         call<{items:Capability[]}>('/capabilities'),
-        call<Usage>('/telemetry/summary?domain='+domain)
+        call<Usage>('/telemetry/summary?domain='+domain),
+        call<VoiceStatus>('/voice/status')
       ]);
-      setSkills(s);setUpstreams(u);setJobs(j);setGoogle(g);setNotes(n);setGraph(kg);setAssessment(a);setCapabilityList(cp.items);setUsage(us);
+      setSkills(s);setUpstreams(u);setJobs(j);setGoogle(g);setNotes(n);setGraph(kg);setAssessment(a);setCapabilityList(cp.items);setUsage(us);setVoiceStatus(vs);
     } catch(e) { toast(String(e)); }
   },[call,session,domain,toast]);
 
@@ -154,7 +157,7 @@ export default function App() {
   return <div className="shell">
     <aside className="sidebar"><div className="brand"><div className="mark">G</div><div><strong>Genie</strong><small>Unified Assistant</small></div></div>
       <div className="navGroup" aria-label="Navigation">
-        {(['chat','knowledge','skills','capabilities','usage','upstreams','connections'] as View[]).map(item=><button
+        {(['chat','knowledge','skills','capabilities','usage','voice','upstreams','connections'] as View[]).map(item=><button
           key={item} className={'nav '+(view===item?'selected':'')} onClick={()=>setView(item)}>
           <span>{item==='chat'?'◉':item==='knowledge'?'◎':item==='skills'?'◈':item==='upstreams'?'↗':'◉'}</span>
           {item==='upstreams'?'Upstream updates':item.charAt(0).toUpperCase()+item.slice(1)}</button>)}
@@ -164,7 +167,7 @@ export default function App() {
       </div>
     </aside>
     <main className="main">
-      <header className="topbar"><div><span className="eyebrow">YOUR WORKSPACE</span><h2>{view==='chat'?'Ask Genie':view==='knowledge'?'Knowledge & Audit':view==='skills'?'Native Skills':view==='capabilities'?'Capability Registry':view==='usage'?'Model Usage':view==='upstreams'?'Tracked Open Source':'Connections'}</h2></div>
+      <header className="topbar"><div><span className="eyebrow">YOUR WORKSPACE</span><h2>{view==='chat'?'Ask Genie':view==='knowledge'?'Knowledge & Audit':view==='skills'?'Native Skills':view==='capabilities'?'Capability Registry':view==='usage'?'Model Usage':view==='voice'?'Voice Companion':view==='upstreams'?'Tracked Open Source':'Connections'}</h2></div>
         <span className="pill">One deployment</span></header>
       {view==='chat' && <div className="chatLayout">
         <div className="domainControl" role="group" aria-label="Assistant domain">
@@ -234,24 +237,24 @@ export default function App() {
           {n.source_url&&<a href={n.source_url} rel="noreferrer" target="_blank">Source</a>}
           <p><button onClick={()=>setSelectedNote(selectedNote===n.id?null:n.id)}>{selectedNote===n.id?'Show less':'Read note'}</button></p>
         </article>)}</div></section>}
-      {view==='skills' && <section className="content"><p className="lede">These are original Genie capabilities. Third-party repositories are tracked separately and cannot override these instructions.</p>
-        <p className="subtle">{skills.length} total registered skill entries; external guides are listed under Capabilities. Select a guide with /capability &lt;id&gt; in chat.</p><div className="cards">{skills.filter(s=>!s.id.startsWith('ext-')).map(s=><article key={s.id} className="dataCard"><div className="cardTop"><strong>{s.id}</strong><span className="tinyTag">{s.domain}</span></div><p>{s.description}</p><small>{s.ready?'Built-in · Guidance only':'Not configured'}</small></article>)}</div></section>}
+      {view==='skills' && <section className="content"><p className="lede">These skills are active in the Genie runtime. Community workflows are integrated as reviewed Genie-native adapters; source provenance is shown when available.</p>
+        <p className="subtle">{skills.length} active skills. Invoke one directly with /skill &lt;id&gt; followed by your request.</p><div className="cards">{skills.filter(s=>!s.id.startsWith('ext-')).map(s=><article key={s.id} className="dataCard"><div className="cardTop"><strong>{s.id}</strong><span className="tinyTag">{s.domain}</span></div><p>{s.description}</p><small>{s.ready?'Installed · '+(s.runtime||'native')+(s.origin&&s.origin!=='genie'?' · '+s.origin:''):'Not configured'}</small></article>)}</div></section>}
       {view==='capabilities' && <section className="content">
-        <p className="lede">{capabilityList.length} external projects registered. Each has an original Genie guidance skill; upstream executables are <strong>not installed</strong>. Device/root/security-testing tools stay isolated.</p>
+        <p className="lede">{capabilityList.length} curated upstream source families back the installed Genie-native adapters. Standalone runtimes such as browsers, renderers, payment services or external applications remain separate dependencies when a task needs them.</p>
         <div className="capabilityControls">
           <input aria-label="Search capabilities" value={capabilitySearch} onChange={e=>setCapabilitySearch(e.target.value)} placeholder="Filter names or categories…" />
           <select aria-label="Filter owner" value={capabilityOwner} onChange={e=>setCapabilityOwner(e.target.value)}>
-            <option value="all">Both owners</option><option value="nateherkai">Nate Herk</option><option value="ahmed-alnassif">Ahmed Alnassif</option>
+            <option value="all">All sources</option><option value="nateherkai">Nate Herk</option><option value="Jakeschincariol">Jake Schincariol</option><option value="remotion-dev">Remotion</option><option value="tashfeenahmed">FreeLLMAPI</option><option value="thiruking">Open Ultron</option>
           </select>
         </div>
-        <p className="subtle">Invoke in chat with <code>/capability &lt;id&gt; describe your task</code>. This provides guidance, not code execution.</p>
+        <p className="subtle">Use the Skills view or invoke <code>/skill &lt;skill-id&gt;</code> directly. Capability entries here show provenance and integration boundaries.</p>
         <div className="cards">{capabilityList.filter(c=>(capabilityOwner==='all'||c.owner===capabilityOwner) &&
           [c.name,c.category,c.id,c.risk].join(' ').toLowerCase().includes(capabilitySearch.toLowerCase())).map(c=><article className="dataCard" key={c.id}>
           <div className="cardTop"><strong>{c.name}</strong><span className="tinyTag">{c.category.replaceAll('_',' ')}</span></div>
           <p>Source: {c.owner} {c.fork?'· Fork':''}<br/>License: {c.license} ({c.license_verification})</p>
-          <p>Policy: <strong>{c.execution_policy}</strong><br/>Guide: installed · Upstream runtime: not installed</p>
+          <p>Policy: <strong>{c.execution_policy}</strong><br/>Genie adapter: installed · Separate upstream runtime: task-dependent</p>
           <a href={c.repo} target="_blank" rel="noreferrer">Repository</a>
-          <p><button onClick={()=>{setView('chat');setMessage('/capability '+c.id+' Help me use this safely in Genie');}}>Ask Genie about this</button></p>
+          <p><button onClick={()=>{setView('chat');setMessage('Show me the installed Genie skills sourced from '+c.repo+' and help me choose one');}}>Ask Genie about this</button></p>
         </article>)}</div>
       </section>}
       {view==='usage' && <section className="content">
@@ -260,6 +263,21 @@ export default function App() {
         <div className="tableScroll"><table><thead><tr><th>Model</th><th>Calls</th><th>Input tokens</th><th>Output tokens</th><th>Mean latency (ms)</th></tr></thead><tbody>
           {(usage?.providers||[]).map((u,i)=><tr key={i}><td>{u.provider} / {u.model}</td><td>{u.calls}</td><td>{u.input_tokens}</td><td>{u.output_tokens}</td><td>{u.avg_latency_ms??'—'}</td></tr>)}
         </tbody></table></div><p className="subtle">{usage?.note}</p>
+      </section>}
+      {view==='voice' && <section className="content">
+        <p className="lede">The microphone runtime stays on your Windows host. Audio is transcribed locally; only redacted text is sent to the authenticated Genie API.</p>
+        <div className="cards">
+          <article className="dataCard"><div className="cardTop"><strong>Windows voice companion</strong><span className="tinyTag">{voiceStatus?.connected?'Connected':'Offline'}</span></div>
+            <p>Wake word: <strong>{voiceStatus?.wake_word||'genie'}</strong><br/>STT: {voiceStatus?.stt_model||'tiny.en'}<br/>Echo tail: {voiceStatus?.echo_tail_seconds??0.8}s</p>
+            <p>{voiceStatus?.privacy||'Local microphone/STT with transcript redaction.'}</p>
+            <small>{voiceStatus?.connected?`Last heartbeat ${voiceStatus.last_seen_seconds_ago ?? 0}s ago`:'Run the host companion to establish a heartbeat.'}</small>
+          </article>
+          <article className="dataCard"><strong>Install / start</strong>
+            <p><code>powershell -ExecutionPolicy Bypass -File .\scripts\setup_voice_windows.ps1 -FixMicLevel -WarmModel</code></p>
+            <p><code>.\.venv-voice\Scripts\python.exe .\desktop_voice\genie_voice.py</code></p>
+            <small>Desktop mutations are deliberately disabled in v0.6.0; voice uses the existing Genie approval/security boundary.</small>
+          </article>
+        </div>
       </section>}
       {view==='upstreams' && <section className="content"><div className="toolbar"><p className="lede">{upstreams.length} projects tracked. Review before importing any changes.</p><div className="toolbarButtons"><button onClick={checkUpstreams}>Check new commits</button><button onClick={discoverUpstreams}>Discover new projects</button></div></div>
         <div className="tableScroll"><table><thead><tr><th>Repository</th><th>Usage decision</th><th>License</th><th>Update status</th></tr></thead><tbody>

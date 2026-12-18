@@ -5,10 +5,9 @@ import json
 import re
 from pathlib import Path
 from datetime import date
-from collections import Counter
 
 ROOT = Path(__file__).resolve().parents[1]
-FOLDERS = ['backend/genie','frontend/src','scripts','.github/workflows','manifest','skills/community-guides']
+FOLDERS = ['backend/genie','frontend/src','desktop_voice','scripts','.github/workflows','manifest','skills/installed']
 FILES = [ROOT/'compose.yaml', ROOT/'.env.example']
 MAX_BYTES = 1_500_000
 # Look for recognizable actual secret formats, not the word 'token'.
@@ -30,7 +29,7 @@ def scan():
     findings=[]; checked=0
     targets=list(FILES)
     for folder in FOLDERS:
-        targets.extend(p for p in (ROOT/folder).rglob('*') if p.is_file() and p.suffix in {'.py','.js','.ts','.tsx','.json','.yaml','.yml','.sh','.md'})
+        targets.extend(p for p in (ROOT/folder).rglob('*') if p.is_file() and p.suffix in {'.py','.js','.ts','.tsx','.json','.yaml','.yml','.sh','.ps1','.md'})
     for path in targets:
         if path.stat().st_size>MAX_BYTES:
             findings.append({'severity':'manual_review','file':str(path.relative_to(ROOT)),'reason':'Too large for static check'})
@@ -44,27 +43,28 @@ def scan():
                 if pattern.search(value):findings.append({'severity':'manual_review','file':str(path.relative_to(ROOT)),'reason':label})
     capabilities=json.loads((ROOT/'manifest/capabilities.json').read_text())['repositories']
     upstream=json.loads((ROOT/'manifest/upstreams.json').read_text())['repositories']
-    expected={'ahmed-alnassif':62,'nateherkai':18}
-    owner_counts=Counter(x['owner'] for x in capabilities)
-    if dict(owner_counts)!=expected:
-        findings.append({'severity':'high','file':'manifest/capabilities.json','reason':'Incomplete owner inventory'})
+    installed=json.loads((ROOT/'manifest/installed_skills.json').read_text())['skills']
+    installed_ids={x['id'] for x in installed}
     if len({x['repo'].lower() for x in upstream})!=len(upstream):
         findings.append({'severity':'high','file':'manifest/upstreams.json','reason':'Duplicate upstream URLs'})
-    if any(x['runtime_installed'] for x in capabilities):
-        findings.append({'severity':'high','file':'manifest/capabilities.json','reason':'Unverified third-party runtime marked installed'})
-    if any(not (ROOT/'skills/community-guides'/x['id']/'SKILL.md').exists() for x in capabilities):
-        findings.append({'severity':'high','file':'skills/community-guides','reason':'Missing guide file'})
+    if len(installed_ids)!=len(installed):
+        findings.append({'severity':'high','file':'manifest/installed_skills.json','reason':'Duplicate installed skill IDs'})
+    missing=[sid for sid in installed_ids if not (ROOT/'skills/installed'/sid/'SKILL.md').exists()]
+    if missing:
+        findings.append({'severity':'high','file':'skills/installed','reason':'Missing generated skill adapters: '+','.join(sorted(missing)[:10])})
+    if any(not x.get('runtime_installed') for x in capabilities):
+        findings.append({'severity':'high','file':'manifest/capabilities.json','reason':'Curated native adapter marked not installed'})
+    if any('ahmed-alnassif' in x['repo'] for x in capabilities):
+        findings.append({'severity':'high','file':'manifest/capabilities.json','reason':'Pruned Android repository returned to active registry'})
     return {'date':date.today().isoformat(),'scope':'local Genie first-party sources and registry metadata',
      'source_files_scanned':checked,'catalog_entries':len(capabilities),'upstreams':len(upstream),
-     'owners':dict(owner_counts),'guides_installed':sum(bool(x.get('guide_installed')) for x in capabilities),
-     'privileged_execution_disabled':sum(x['execution_policy']=='blocked_privileged' for x in capabilities),
-     'license_metadata_unverified':sum(x['license_verification']=='unverified' for x in capabilities),
+     'installed_skill_adapters':len(installed),'capability_sources':len(capabilities),
      'runtime_installed':sum(bool(x['runtime_installed']) for x in capabilities),
      'findings':findings,
-     'not_verified':['Third-party repository source was not imported or fully audited',
-       'Python, npm, Android and container dependencies not CVE-scanned in this offline environment',
-       'Docker deployment, React production build, Android device permissions and live OAuth not verified',
-       'GitHub runner action tags, transitive license obligations and binary signatures need independent review'],
+     'not_verified':['Standalone upstream application source was not bulk-vendored or executed',
+       'Python/npm/container dependencies are not a full CVE scan in this offline environment',
+       'Docker deployment, React production build, Remotion rendering and live OAuth are not verified here',
+       'Transitive license obligations and external binaries/models require independent review'],
      'pass':not any(x['severity'] in ('high','manual_review') for x in findings)}
 
 if __name__=='__main__':

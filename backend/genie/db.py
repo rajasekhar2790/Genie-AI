@@ -63,6 +63,13 @@ CREATE TABLE IF NOT EXISTS resource_leases (
  lease_key TEXT NOT NULL, expires_at REAL NOT NULL,
  PRIMARY KEY (domain,resource)
 );
+
+CREATE TABLE IF NOT EXISTS memory_lessons (
+ id TEXT PRIMARY KEY, domain TEXT NOT NULL CHECK(domain IN ('personal','devops')),
+ title TEXT NOT NULL, rule TEXT NOT NULL, source TEXT NOT NULL DEFAULT 'user',
+ created_at REAL NOT NULL, updated_at REAL NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_memory_lessons_domain ON memory_lessons(domain,updated_at);
 CREATE TABLE IF NOT EXISTS audit_events (
  id INTEGER PRIMARY KEY AUTOINCREMENT, action TEXT NOT NULL,
  domain TEXT NOT NULL, details TEXT NOT NULL, created_at REAL NOT NULL
@@ -90,7 +97,14 @@ def connect():
 def initialize():
     with connect() as conn:
         conn.executescript(SCHEMA)
-        for item in json.loads(registry_path().read_text(encoding='utf-8'))['repositories']:
+        items=json.loads(registry_path().read_text(encoding='utf-8'))['repositories']
+        active={item['id'] for item in items}
+        # Prune only the upstream metadata registry. User conversations, knowledge,
+        # OAuth tokens, lessons and model data are never touched by registry upgrades.
+        if active:
+            marks=','.join('?' for _ in active)
+            conn.execute(f'DELETE FROM upstreams WHERE id NOT IN ({marks})',tuple(sorted(active)))
+        for item in items:
             conn.execute("""INSERT INTO upstreams (id, repo, kind, license, decision, notes)
             VALUES (?, ?, ?, ?, ?, ?)
             ON CONFLICT(id) DO UPDATE SET repo=excluded.repo, kind=excluded.kind,

@@ -33,3 +33,12 @@
 ## Local Knowledge & Audit
 
 `backend/genie/knowledge.py` owns CRUD-light note creation, project/decision/source records, same-domain edges, bounded lexical retrieval, and evidence reporting. The worker remains separate. React's `Knowledge & Audit` screen renders a first-party 2D SVG graph. No third-party 3D renderer is installed. The SQLite schema is additive for existing deployments, with no destructive migration or data copying.
+
+## FreeLLMAPI provider boundary (v0.5.1)
+
+FreeLLMAPI is an isolated service on the same private Docker network. Genie calls its OpenAI-compatible API at `http://freellmapi:3001/v1`; individual provider credentials remain inside FreeLLMAPI's encrypted SQLite store. Only the gateway's unified bearer token is stored in Genie's local `.env`. The service is published to the host only at `127.0.0.1:3001`. Ollama remains a separate local-inference path and is not replaced.
+
+
+## Windows voice boundary (v0.6.0)
+
+The microphone/TTS loop runs in `desktop_voice/` on the Windows host. It authenticates to the existing localhost Genie API and sends only redacted transcript text. This avoids a second OpenJarvis/Ultron server and keeps Genie memory, model routing and permissions authoritative. The companion exposes only read-only local instant intents in v0.6.0; desktop mutations remain disabled.

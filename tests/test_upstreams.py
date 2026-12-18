@@ -15,7 +15,7 @@ def import_script(name):
 
 def test_commit_checker_reports_updates_and_baselines():
     script=import_script('check_upstreams')
-    assert len(script.run(lambda _: 'f'*40))==91
+    assert len(script.run(lambda _: 'f'*40))==26
     result=script.run(lambda _: 'e'*40)
     assert result[0]['state']=='baseline_needed'
     assert 'review-only' in script.markdown(result)

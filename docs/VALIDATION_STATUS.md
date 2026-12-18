@@ -1,33 +1,17 @@
-# Validation record — local package
+# Validation record — Genie v0.6.0
 
-Run from the repository root:
+This release is validated in the packaging environment with the local Python test suite, Python compilation, JSON/YAML manifest/config parsing, source-hygiene scan, TypeScript/TSX syntax transpilation, a direct v0.4.0 → v0.6.0 preservation simulation, and ZIP integrity/hash verification.
 
-```bash
-./scripts/test.sh
-npm install --prefix frontend
-npm run build --prefix frontend
-python scripts/security_check.py
-```
+Validated behaviors include authentication, Personal/DevOps isolation, **26-source curated registry**, **91 runtime-loaded skills**, direct `/skill` routing, memory/knowledge APIs, worker queues, telemetry, collision leases, FreeLLMAPI provider routing, voice heartbeat/status, wake-phrase parsing and sensitive voice-text redaction.
 
-The tests exercise API authentication, domain isolation, upstream registry uniqueness, all 80 owner skills, approval-only capability planning, local knowledge, worker queue, model usage aggregates and resource lease semantics.
-
-**Automated local evidence:** Python/pytest suite passes (count printed by test run), all manifest JSON parses, backend compiles, static source-hygiene check runs and produces `reports/security-summary.json`. The scanner checks for recognizable secret patterns and dangerous automatic-shell constructs in Genie source, not actual third-party projects.
-
-**Not verified here:** full React production build (npm registry unavailable), full Docker Compose image build/running containers (Docker unavailable), dependency/CVE scan (network-dependent), source-level licenses for the majority of external projects, live Google OAuth, GitHub Actions results, Android device behavior. In GitHub CI, `pip-audit` and `npm audit` run after dependencies are installed, and must be reviewed before any production promotion.
-
-**Release posture:** Testable source distribution and reviewed capability registry; not a certified production-secure distribution or 80 working external integrations.
-
-## Observed verification in packaging session (2026-11-28)
-
-| Check | Observed result |
+| Item | Result |
 |---|---|
-| Python pytest | **32 passed** |
-| Python syntax compilation | Passed |
-| Manifest JSON parsing | Passed |
-| Source hygiene scan | **110 files, 0 findings** for configured secret/dangerous-pattern rules |
-| Docker Compose YAML parsing | Passed with four declared services |
-| TypeScript TSX syntax parsing | Passed for App.tsx and main.tsx |
-| npm package installation / React production build | **Not verified** — offline npm cache missing `@types/react` |
-| Docker image build and running containers | **Not verified** — Docker binary unavailable |
-| Dependency vulnerability SCA | **Not verified** — pip-audit and npm-audit require dependencies/network |
-| External 80 project source review and runtime tests | **Not performed** — metadata-level catalog and native wrappers only |
+| Installed skill inventory | **18 built-ins + 73 adapters = 91 active** |
+| Curated upstream registry | **26 source families** |
+| Ultron/OpenJarvis whole runtime | **Not duplicated**; reviewed capabilities adapted into Genie |
+| Voice microphone/TTS live hardware | Requires the user's Windows host; not claimed by offline packaging tests |
+| Desktop mutation/control | Disabled in v0.6.0 |
+| Existing `.env`/volumes during upgrade | Preserved by `upgrade_v060.sh`; direct v0.4.0 → v0.6.0 simulation passed |
+| FreeLLMAPI | Retained as isolated pinned v0.16.57 service |
+
+Packaging checks: **41 pytest tests passed**, Python compile passed, Compose YAML parsed, frontend TS/TSX syntax transpiled, manifests parsed, and the first-party hygiene scan reported **115 files / 0 findings**. A full frontend production build was not run because local npm dependencies are not installed. A live microphone, Windows audio endpoint, Docker daemon and external model providers are environment-dependent and therefore not falsely reported as validated here.

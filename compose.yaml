@@ -12,6 +12,9 @@ services:
       GENIE_MODEL: ${GENIE_MODEL:-llama3.2:3b}
       GENIE_LLM_BASE_URL: ${GENIE_LLM_BASE_URL:-}
       GENIE_LLM_API_KEY: ${GENIE_LLM_API_KEY:-}
+      GENIE_FREELLMAPI_BASE_URL: ${GENIE_FREELLMAPI_BASE_URL:-http://freellmapi:3001/v1}
+      GENIE_FREELLMAPI_API_KEY: ${GENIE_FREELLMAPI_API_KEY:-}
+      GENIE_FREELLMAPI_MODEL: ${GENIE_FREELLMAPI_MODEL:-auto}
       OLLAMA_URL: ${OLLAMA_URL:-http://ollama:11434}
       GENIE_PUBLIC_URL: ${GENIE_PUBLIC_URL:-http://127.0.0.1:8765}
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
@@ -46,6 +49,23 @@ services:
     networks: [genie_private]
     restart: unless-stopped
     security_opt: [no-new-privileges:true]
+  freellmapi:
+    image: ${FREELLMAPI_IMAGE:-ghcr.io/tashfeenahmed/freellmapi:v0.16.57}
+    environment:
+      NODE_ENV: production
+      PORT: 3001
+      ENCRYPTION_KEY: ${FREELLMAPI_ENCRYPTION_KEY:?Run ./scripts/setup.sh or the v0.5.1 upgrade script}
+    volumes: [freellmapi_data:/app/server/data]
+    ports: ['127.0.0.1:3001:3001']
+    networks: [genie_private]
+    restart: unless-stopped
+    security_opt: [no-new-privileges:true]
+    healthcheck:
+      test: ['CMD','node','-e',"fetch('http://127.0.0.1:3001/api/ping').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
   ollama:
     image: ${OLLAMA_IMAGE:-ollama/ollama:latest}
     volumes: [ollama_models:/root/.ollama]
@@ -57,3 +77,4 @@ networks:
 volumes:
   genie_data: {}
   ollama_models: {}
+  freellmapi_data: {}

@@ -1,0 +1,23 @@
+{
+  "date": "2026-11-28",
+  "scope": "local Genie first-party sources and registry metadata",
+  "source_files_scanned": 110,
+  "catalog_entries": 80,
+  "upstreams": 91,
+  "owners": {
+    "ahmed-alnassif": 62,
+    "nateherkai": 18
+  },
+  "guides_installed": 80,
+  "privileged_execution_disabled": 30,
+  "license_metadata_unverified": 32,
+  "runtime_installed": 0,
+  "findings": [],
+  "not_verified": [
+    "Third-party repository source was not imported or fully audited",
+    "Python, npm, Android and container dependencies not CVE-scanned in this offline environment",
+    "Docker deployment, React production build, Android device permissions and live OAuth not verified",
+    "GitHub runner action tags, transitive license obligations and binary signatures need independent review"
+  ],
+  "pass": true
+}

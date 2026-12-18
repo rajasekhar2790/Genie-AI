@@ -1,0 +1,108 @@
+{
+  "schema_version": 1,
+  "repository": "https://github.com/Shubhamsaboo/awesome-llm-apps",
+  "mode": "curated_reference_only",
+  "last_reviewed": "2026-11-28",
+  "items": [
+    {
+      "id": "multi-mcp-router",
+      "name": "Multi-MCP Agent Router",
+      "category": "mcp",
+      "source_path": "mcp_ai_agents/multi_mcp_agent_router",
+      "targets": [
+        "devops",
+        "personal"
+      ],
+      "use_case": "Route requests to registered MCP capabilities with per-tool authentication and approval gates",
+      "priority": "high",
+      "review": "Sandbox tool calls; do not trust remote tool descriptions or merge credential scopes."
+    },
+    {
+      "id": "dependency-upgrade-advisor",
+      "name": "Dependency Upgrade Advisor",
+      "category": "developer-tools",
+      "source_path": "mcp_ai_agents/dependency_upgrade_advisor",
+      "targets": [
+        "devops"
+      ],
+      "use_case": "Review upgrade impact for FastAPI, React, Spark and Kubernetes libraries",
+      "priority": "high",
+      "review": "No automatic dependency upgrades; code changes require CI and human approval."
+    },
+    {
+      "id": "local-hybrid-search",
+      "name": "Local Hybrid Search RAG",
+      "category": "rag",
+      "source_path": "rag_tutorials/local_hybrid_search_rag",
+      "targets": [
+        "devops",
+        "personal"
+      ],
+      "use_case": "Separate knowledge search for infrastructure documents and personal reference material",
+      "priority": "high",
+      "review": "Separate embeddings, indexes, volumes and document ACLs per assistant."
+    },
+    {
+      "id": "chat-gmail",
+      "name": "Chat with Gmail",
+      "category": "personal-research",
+      "source_path": "advanced_llm_apps/chat_with_X_tutorials/chat_with_gmail",
+      "targets": [
+        "personal"
+      ],
+      "use_case": "Conversational, grounded email search and summaries",
+      "priority": "medium",
+      "review": "Use approved OAuth scopes; never import mailbox into DevOps and never send/delete email without explicit action approval."
+    },
+    {
+      "id": "travel-agent-memory",
+      "name": "AI Travel Agent with Memory",
+      "category": "personal-assistant",
+      "source_path": "advanced_llm_apps/llm_apps_with_memory_tutorials/ai_travel_agent_memory",
+      "targets": [
+        "personal"
+      ],
+      "use_case": "Reusable travel preferences, itinerary constraints and booking research",
+      "priority": "medium",
+      "review": "Do not book or pay without explicit approval; verify travel and service-animal policies with official sources."
+    },
+    {
+      "id": "dashboard-canvas",
+      "name": "AI Dashboard Canvas Agent",
+      "category": "generative-ui",
+      "source_path": "generative_ui_agents/ai-dashboard-canvas-agent",
+      "targets": [
+        "devops",
+        "personal"
+      ],
+      "use_case": "Conversational dashboard composition with structured charts and approval-aware widgets",
+      "priority": "medium",
+      "review": "Render only sanitized structured data; never execute AI-supplied JavaScript."
+    },
+    {
+      "id": "voice-rag-agent",
+      "name": "Voice RAG Agent",
+      "category": "voice",
+      "source_path": "voice_ai_agents",
+      "targets": [
+        "personal"
+      ],
+      "use_case": "Answer questions about personal uploaded documents in voice conversation",
+      "priority": "medium",
+      "review": "Guard microphone access and transcript retention; add TTS only after consent and latency review."
+    },
+    {
+      "id": "corrective-rag",
+      "name": "Corrective RAG",
+      "category": "rag",
+      "source_path": "rag_tutorials",
+      "targets": [
+        "devops",
+        "personal"
+      ],
+      "use_case": "Detect unsupported retrieval results and retry before generating answers",
+      "priority": "high",
+      "review": "Include citation checks and retrieval confidence tests; do not reveal restricted docs."
+    }
+  ]
+}

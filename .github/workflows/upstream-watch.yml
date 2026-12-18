@@ -1,0 +1,32 @@
+name: Check tracked upstream commits
+on:
+  schedule:
+    - cron: '15 13 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python scripts/check_upstreams.py --output /tmp/upstream-report.md
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publish report as run summary
+        run: cat /tmp/upstream-report.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Create or update review issue
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          existing="$(gh issue list --state open --search 'Genie upstream review in:title' --json number --jq '.[0].number // empty')"
+          if [[ -z "$existing" ]]; then
+            gh issue create --title 'Genie upstream review' --body-file /tmp/upstream-report.md
+          else
+            gh issue edit "$existing" --body-file /tmp/upstream-report.md
+          fi

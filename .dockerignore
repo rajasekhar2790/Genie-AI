@@ -16,3 +16,6 @@ tests
 docs
 *.zip
 *.bundle
+
+.venv-voice/
+.upgrade-backups/

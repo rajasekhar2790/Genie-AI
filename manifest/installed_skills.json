@@ -1062,13 +1062,19 @@
     {
       "id": "voice-studio",
       "domain": "personal",
-      "description": "Plan private voice-assistant input/output",
+      "description": "Plan local VoiceStudio narration, dubbing and transcription",
       "triggers": [
         "voice studio",
         "text to speech",
-        "speech to text"
+        "speech to text",
+        "voicestudio",
+        "voice cloning",
+        "voice design",
+        "video dubbing",
+        "audiobook narration",
+        "transcribe audio"
       ],
-      "guidance": "Prefer local processing, explicit microphone permission, clear voice provenance and configurable retention. Verify model/voice rights before redistribution.",
+      "guidance": "Check the VoiceStudio host with GET /health at localhost:3900 by default. Inspect /openapi.json and /v1/audio/voices for supported operations and available profiles. Use /v1/audio/speech for narration and /v1/audio/transcriptions for transcripts. Confirm rights before cloning, request microphone permission, preserve originals and keep audio local unless the user opts in. If no tool can reach the host, give manual steps. Only claim completion after verifying the output.",
       "origin": "VoiceStudio",
       "source_repo": "https://github.com/debpalash/VoiceStudio",
       "license": "AGPL-3.0",

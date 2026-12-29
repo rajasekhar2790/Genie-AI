@@ -1,7 +1,7 @@
 {
-  "date": "2026-12-12",
+  "date": "2026-12-29",
   "scope": "local Genie first-party sources and registry metadata",
-  "source_files_scanned": 115,
+  "source_files_scanned": 116,
   "catalog_entries": 26,
   "upstreams": 26,
   "installed_skill_adapters": 73,

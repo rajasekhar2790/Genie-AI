@@ -16,3 +16,6 @@ coverage/
 .env.production
 .env.*.local
 *.bundle
+
+.venv-voice/
+.upgrade-backups/

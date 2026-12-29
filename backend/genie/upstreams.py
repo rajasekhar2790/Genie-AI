@@ -5,7 +5,6 @@ import time
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError, URLError
 import os
-from fastapi import HTTPException
 from .db import connect
 
 REPO_RE = re.compile(r'^https://github\.com/([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+)$')

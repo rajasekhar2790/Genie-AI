@@ -1,114 +1,82 @@
-# Genie AI ✨ — Unified personal and DevOps assistant
+# Genie AI
 
-Genie is one self-hosted FastAPI + React/TypeScript application with SQLite, Docker Compose and an Ollama-compatible model layer. **v0.6.0 keeps the v0.5.1 FreeLLMAPI/Ollama stack and adds a real Windows host-side voice companion** adapted from Open Ultron: local faster-whisper STT, a "Genie" wake phrase, echo suppression, offline TTS, microphone-level repair, sensitive-text redaction and model-free instant intents. The skill router now exposes 18 Genie built-ins plus 73 installed Genie-native adapters, for **91 active skills**.
+[![Genie validation](https://github.com/rajasekhar2790/Genie-AI/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/rajasekhar2790/Genie-AI/actions/workflows/ci.yml)
+[![License Apache 2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 
-The 73 adapters cover 26 retained source families, including AIS-OS, Claude Code Mods, Token Dashboard, Remotion Skills, Replica Skill, Founder Skill, Napkin, Ponytail, Claude-Mem concepts and Awesome DESIGN.md. Low-value Android/kernel/root repositories from the earlier broad catalog were removed from the active registry.
+Genie is a self-hosted assistant for personal projects and DevOps work. Run a local model with Ollama, keep conversations and notes in SQLite, and switch between separate Personal and DevOps histories in one web app.
 
-> **What “installed” means here:** the skill is packaged locally, loaded by `genie.skills`, selectable through `/skill <id>`, and eligible for automatic routing. Genie does **not** silently vendor or execute whole third-party applications. Where a source project normally needs its own runtime (for example a browser driver or Remotion rendering dependencies), the Genie skill can plan/use that capability only when the required runtime/tool is separately available.
+Try a read-only incident review in **DevOps** with a sanitized log excerpt, or plan a narration project in **Personal**.
 
-## Upgrade an existing Genie install
-
-Do **not** delete your current `.env`, database or Docker volumes. Extract this release beside the existing installation, then run:
-
-```bash
-cd Genie-AI
-./scripts/upgrade_v060.sh ~/test-ai/Genie-AI
+```text
+/skill incident-triage My Spark executors keep restarting. Which events should I check first?
+/skill voice-studio Help me turn a two-page story into a narrated WAV using a saved voice.
 ```
 
-The upgrader preserves the target `.env`, `GENIE_API_TOKEN`, `GENIE_TOKEN_ENCRYPTION_KEY`, `.git` directory and the existing `genie_data` / `ollama_models` Docker volumes. It never calls `docker compose down -v`.
+Genie v0.6.0 includes 18 built-in skills and 73 [prompt adapters](manifest/installed_skills.json). A skill guides the model. External actions require a connected tool, and audio generation requires an audio backend.
 
-For a fresh install:
+## Run locally
+
+Install Git, Python 3, Bash and Docker with Compose v2. On Windows, run these commands in WSL with Docker integration enabled.
 
 ```bash
-./scripts/setup.sh
+git clone https://github.com/rajasekhar2790/Genie-AI.git
+cd Genie-AI
+bash scripts/setup.sh
 docker compose up -d --build
 docker compose exec ollama ollama pull llama3.2:3b
+curl -fsS http://127.0.0.1:8765/health
 ```
 
-Open **http://127.0.0.1:8787** and enter the `GENIE_API_TOKEN` from the local `.env`.
+The setup script generates secrets in a new `.env` and preserves existing values. Keep this file private. Once the health check returns `"ok":true`, open [Genie](http://127.0.0.1:8787) and enter the `GENIE_API_TOKEN` from that file. If startup fails, inspect `docker compose ps` and `docker compose logs api` before sharing redacted diagnostics.
 
-## v0.6.0 runtime
+For an existing v0.4 or v0.5 installation, back up your data and run `bash scripts/upgrade_v060.sh /path/to/existing/Genie-AI` from a separate fresh checkout. The [upgrade script](scripts/upgrade_v060.sh) updates files in place and can rebuild containers. Keep your named volumes.
 
-| Area | State |
-|---|---|
-| Skill router | **91 active skills**: 18 built-ins + 73 installed adapters |
-| Curated upstream provenance | **26 retained source families** |
-| Explicit skill invocation | `/skill <skill-id> your request` |
-| Automatic skill routing | Up to 5 domain-appropriate matches per request |
-| Napkin-style learning | Persistent `memory_lessons` stored in existing SQLite |
-| Claude-Mem-style continuity | Same-domain retrieval from prior Genie conversations; no second worker/database |
-| Personal / DevOps isolation | Enforced for conversations, knowledge and memory |
-| Knowledge notes/links | Local SQLite-backed implementation |
-| Usage telemetry | Provider-reported token/latency data |
-| Collision guard | Cooperative resource leases |
-| Google Gmail/Calendar | Read-only OAuth integration when configured |
-| FreeLLMAPI | **Pinned isolated service v0.16.57**, localhost-only, persistent volume |
-| Whole third-party apps/binaries | **Not bundled or auto-executed** except the explicitly isolated FreeLLMAPI gateway |
+## Optional integrations
 
+### VoiceStudio for narration and transcription
 
-## Windows voice companion
+Use `/skill voice-studio` in Personal for workflow guidance. For an agent that supports user skills, install the [official VoiceStudio skill](https://github.com/debpalash/VoiceStudio/tree/2d3d5067b164a4e6859b1790c56a10bb6ffa2338/skills/voicestudio) on the machine running the agent.
 
-The microphone runtime intentionally runs on the **Windows host**, while the Genie API/Web/worker/Ollama/FreeLLMAPI services remain in Docker/WSL. This avoids duplicating the assistant brain and gives the companion direct access to Windows audio.
+```bash
+python3 scripts/install_voicestudio_skill.py
+```
+
+The installer verifies a pinned SHA-256 digest and preserves existing edits in `~/.agents/skills/voicestudio`. Restart the agent to discover the skill. Install and launch [VoiceStudio](https://github.com/debpalash/VoiceStudio) separately, then check [backend health](http://localhost:3900/health) on that host. A container has its own localhost. Use only authorized voices and review model licenses before distributing audio.
+
+### Windows microphone companion
+
+For wake-word input and spoken replies, run these commands in PowerShell from the checkout on Windows with Python 3.11–3.13. The companion uses the Genie API independently of VoiceStudio.
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\setup_voice_windows.ps1 -FixMicLevel -WarmModel
+.\scripts\setup_voice_windows.ps1 -WarmModel
 .\.venv-voice\Scripts\python.exe .\desktop_voice\genie_voice.py
 ```
 
-Open the **Voice** page in Genie to see the companion heartbeat. See [`docs/VOICE_DESKTOP.md`](docs/VOICE_DESKTOP.md) for privacy, configuration and troubleshooting. Desktop mutation tools from Ultron are **not enabled** in this release; they require a separate reviewed approval-gated implementation.
+The optional `-FixMicLevel` flag unmutes the default microphone and sets its level to 100%. See [voice setup and privacy](docs/VOICE_DESKTOP.md) before enabling it.
 
-## FreeLLMAPI gateway
+### Model providers
 
-Genie v0.6.0 retains the separate `freellmapi` Docker service pinned to **v0.16.57**. It binds only to `127.0.0.1:3001`, stores its own encrypted provider keys in the `freellmapi_data` volume, and does not replace Ollama.
+Ollama is the default. To use an external provider, configure [FreeLLMAPI](docs/FREELLMAPI.md) at [port 3001](http://127.0.0.1:3001) and run `bash scripts/configure_freellmapi.sh`. Requests may leave your machine when you select a remote provider.
 
-1. Start/upgrade Genie and open **http://127.0.0.1:3001**.
-2. Complete FreeLLMAPI setup and add only the provider keys you choose.
-3. Copy its unified API key.
-4. Run `./scripts/configure_freellmapi.sh` to store that key in your local `.env` and switch Genie to the gateway.
-5. Switch back at any time by setting `GENIE_LLM_PROVIDER=ollama` and recreating the API container.
+## Contribute
 
-Genie never stores individual upstream provider keys; those remain isolated in FreeLLMAPI.
+Start with the [contributor guide](CONTRIBUTING.md) and [architecture](docs/ARCHITECTURE.md). The [FastAPI backend](backend/genie) handles routing and persistence. The [React frontend](frontend/src) provides the dashboard.
 
-## Installed skill sources
+For a first contribution, add a routing example to the [tests](tests) or reproduce a setup problem on a clean machine. Include your operating system, steps and expected result in an [issue](https://github.com/rajasekhar2790/Genie-AI/issues). Keep credentials, private logs and voice recordings out of public reports.
 
-The complete mapping lives in [`manifest/installed_skills.json`](manifest/installed_skills.json) and [`docs/SKILL_SOURCES.md`](docs/SKILL_SOURCES.md). Major suites include:
-
-- **Remotion Skills** — 14 video-generation workflow skills.
-- **Replica Skill** — 11 app engineering/reconstruction workflow skills.
-- **Founder Skill** — 11 business/strategy skills.
-- **Ponytail** — 5 minimal-engineering/review skills.
-- **AIS-OS** — 5 knowledge/audit/link/improvement skills.
-- **Claude Code Mods** — 4 agent coordination skills.
-- **A Bunch of Skills** — infographic, visualization and skill-building adapters.
-- **Napkin** — persistent high-signal lessons/runbook behavior.
-- **Claude-Mem** — native cross-session memory behavior using Genie's own database.
-- **Awesome DESIGN.md** — design-system reasoning/reference skill.
-- Existing sources such as agent-browser, Paperclip, VoiceStudio, OpenJarvis, API Anything and Prompt Master remain represented by Genie-native adapters.
-
-## Directory layout
-
-```text
-backend/genie/                 FastAPI app, router, memory, knowledge, telemetry
-frontend/src/                  React dashboard
-manifest/installed_skills.json 73 installed adapter definitions
-manifest/upstreams.json        26 curated provenance/update records
-manifest/capabilities.json     26 active capability-source records
-skills/installed/*/SKILL.md    Local skill documentation used for review/provenance
-scripts/upgrade_v060.sh        Direct v0.4.x/v0.5.x -> v0.6.0 upgrade preserving data, secrets and provider selection
-scripts/test.sh                Backend/manifest/security validation
-reports/security-summary.json  Limited local source-hygiene scan output
-```
-
-## Validate
+Run the same core checks as CI with Python 3.12 and Node.js 22 in a clean development environment.
 
 ```bash
-./scripts/test.sh
+python3 -m venv .venv
+source .venv/bin/activate
+python3 -m pip install -r backend/requirements.txt pytest httpx
+bash scripts/test.sh
+npm install --prefix frontend
+npm run build --prefix frontend
 ```
 
-The packaging environment validates Python tests, Python compilation, manifest parsing and the local source-hygiene rules. A production React build, live v0.6.0 Docker deployment and full dependency CVE/SCA audit still require an environment with the relevant dependencies/network. See [`docs/VALIDATION_STATUS.md`](docs/VALIDATION_STATUS.md).
+[Security](docs/SECURITY.md) · [API reference](docs/API_REFERENCE.md) · [Troubleshooting](docs/TROUBLESHOOTING.md) · [Changelog](CHANGELOG.md)
 
-## Security and provenance
+## License
 
-External repositories are treated as **provenance/inspiration**, not trusted executable authority. Genie-native adapter text is reviewed with the application. Privileged external operations remain subject to tool availability and approval gates. See [`docs/THIRD_PARTY_NOTICES.md`](docs/THIRD_PARTY_NOTICES.md), [`docs/LICENSE_MATRIX.md`](docs/LICENSE_MATRIX.md) and [`docs/SECURITY.md`](docs/SECURITY.md).
-
-No pull request is created by this release package, and the ZIP contains no `.env` or user credentials.
+Genie's first-party code is licensed under the [Apache License 2.0](LICENSE). See [NOTICE](NOTICE) for attribution and [third-party notices](docs/THIRD_PARTY_NOTICES.md) for separately licensed projects. VoiceStudio is an independent AGPL-3.0 project.

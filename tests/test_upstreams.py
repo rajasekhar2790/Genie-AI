@@ -46,3 +46,13 @@ def test_zip_stage_protects_paths_and_blocks_copyleft():
             copied=script.safe_extract_zip(z,Path(dest),False)
             assert copied==['README.md']
             assert not (Path(dest)/'bad.sh').exists()
+
+
+def test_scheduled_checker_runs_without_site_packages():
+    """The scheduled runner has Python but no installed API dependencies."""
+    import subprocess
+    import sys
+    subprocess.run(
+        [sys.executable, '-I', '-S', 'scripts/check_upstreams.py', '--help'],
+        cwd=ROOT, check=True, capture_output=True, text=True,
+    )

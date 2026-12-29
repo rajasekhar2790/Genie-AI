@@ -1,13 +1,13 @@
 ---
 name: voice-studio
-description: Plan private voice-assistant input/output
+description: Plan local VoiceStudio narration, dubbing and transcription
 source: https://github.com/debpalash/VoiceStudio
 license-reference: AGPL-3.0
 implementation: Genie native adaptation
 ---
 # voice-studio
 
-Prefer local processing, explicit microphone permission, clear voice provenance and configurable retention. Verify model/voice rights before redistribution.
+Check the VoiceStudio host with GET /health at localhost:3900 by default. Inspect /openapi.json and /v1/audio/voices for supported operations and available profiles. Use /v1/audio/speech for narration and /v1/audio/transcriptions for transcripts. Confirm rights before cloning, request microphone permission, preserve originals and keep audio local unless the user opts in. If no tool can reach the host, give manual steps. Only claim completion after verifying the output.
 
 ## Runtime
 - Domain: `personal`

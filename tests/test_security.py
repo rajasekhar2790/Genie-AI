@@ -12,7 +12,7 @@ def test_inferred_domain_and_skill_restrictions():
 
 def test_upstream_records_have_no_embedded_credentials():
     data=json.loads((ROOT/'manifest/upstreams.json').read_text())
-    assert len({s['id'] for s in data['repositories']})==26
+    assert len({s['id'] for s in data['repositories']}) == len(data['repositories']) == 27
     assert all(s['repo'].startswith('https://github.com/') for s in data['repositories'])
     assert all('?' not in s['repo'] for s in data['repositories'])
     assert all(s['accepted_sha'] is None for s in data['repositories'])

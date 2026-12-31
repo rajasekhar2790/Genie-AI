@@ -1175,9 +1175,12 @@
         "genie voice",
         "microphone",
         "faster whisper",
-        "offline voice"
+        "offline voice",
+        "voice timer",
+        "set a timer",
+        "timer status"
       ],
-      "guidance": "Keep microphone capture and speech-to-text local. Use the host companion heartbeat to distinguish configured from connected. Prefer model-free local intents for time/date/system status and never claim the microphone is active unless the companion reports a recent heartbeat.",
+      "guidance": "Keep microphone capture and speech-to-text local. Use the host companion heartbeat to distinguish configured from connected. Prefer model-free local intents for time/date/system status and never claim the microphone is active unless the companion reports a recent heartbeat. The running Windows companion supports one local countdown. Say \"Genie, set a timer for five minutes\", \"Genie, timer status\", or \"Genie, cancel timer\". Chat cannot start a host timer.",
       "origin": "Open Ultron",
       "source_repo": "https://github.com/thiruking/ultron-voice",
       "license": "Apache-2.0",

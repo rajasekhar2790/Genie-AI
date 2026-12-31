@@ -23,6 +23,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
 
 from genie.voice_logic import local_intent, redact_sensitive, strip_wake  # noqa: E402
+from genie.voice_timer import VoiceTimer  # noqa: E402
 
 VERSION = "0.6.0"
 DEFAULT_API = "http://127.0.0.1:8765"
@@ -288,6 +289,7 @@ def main() -> int:
         return 0
 
     mouth = Mouth()
+    timer = VoiceTimer(mouth.say)
     listener = Listener(model, mouth, args.mic or os.getenv("GENIE_VOICE_MIC", ""))
     threading.Thread(target=heartbeat_loop, args=(client, wake_word, model), daemon=True).start()
     print(f"Genie voice online. Say '{wake_word}' followed by your request. STT={model}; API={api}")
@@ -308,7 +310,7 @@ def main() -> int:
         if command.lower().strip(" .!?") in {"stop", "cancel", "never mind", "nevermind"}:
             mouth.say("Cancelled.")
             continue
-        local = system_intent(command)
+        local = timer.handle(command) or system_intent(command)
         if local:
             mouth.say(local)
             continue

@@ -71,3 +71,11 @@ Use a larger faster-whisper model (for example `base.en`) if accuracy matters mo
 ## Attribution
 
 Reviewed upstream: `thiruking/ultron-voice`, Apache License 2.0. Genie adapts selected voice/privacy patterns; it does not vendor the whole Open Ultron/OpenJarvis runtime.
+
+## Local countdown
+
+With the Windows companion running, say “Genie, set a timer for five minutes.” Ask “Genie, timer status” or say “Genie, cancel timer.” The companion speaks the alert locally. These commands bypass the chat model.
+
+One timer can run at a time. Use whole seconds, minutes or hours up to 24 hours. Use digits or spoken numbers from one through twenty. Keep the computer awake and the companion running. Closing it clears the timer. Web chat and the one-shot CLI cannot schedule a countdown.
+
+The timer is an independent Genie implementation inspired by the [OpenUltron Android feature list](https://github.com/codeWithNitish01/OpenUltron/tree/881ddba9c5fd29bb017a0e80c9a455c2aa47b849). Genie tracks the original project separately from the voice fork. No Pilot permissions or Android software are required.

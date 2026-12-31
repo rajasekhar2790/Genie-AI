@@ -1,6 +1,6 @@
 # Upstream review policy — v0.6.0
 
-`manifest/upstreams.json` contains **26 curated source families**. It is a provenance/update-watch list; it is not permission to execute arbitrary upstream code.
+`manifest/upstreams.json` contains **27 tracked repositories**. It is a provenance/update-watch list; it is not permission to execute arbitrary upstream code.
 
 1. `python scripts/check_upstreams.py` checks current GitHub revisions against recorded review state.
 2. Review license, diff, dependencies and security implications before accepting new source behavior.

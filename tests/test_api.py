@@ -27,8 +27,8 @@ def test_health_is_public_and_api_is_private(api):
 def test_registry_and_first_party_skills(api):
     r=api.get('/api/upstreams',headers=auth())
     assert r.status_code==200
-    assert len(r.json())==26
-    assert 'openjarvis' in {s['id'] for s in r.json()}
+    assert len(r.json())==27
+    assert {"openjarvis", "openultron"} <= {s['id'] for s in r.json()}
     items=api.get('/api/skills',headers=auth()).json()
     names={s['id'] for s in items}
     assert len(items)==91

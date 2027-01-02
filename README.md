@@ -45,7 +45,9 @@ The installer verifies a pinned SHA-256 digest and preserves existing edits in `
 
 ### Windows microphone companion
 
-For wake-word input and spoken replies, run these commands in PowerShell from the checkout on Windows with Python 3.11–3.13. The companion uses the Genie API independently of VoiceStudio.
+[Genie-Voice](https://github.com/rajasekhar2790/Genie-Voice) handles microphone input, local transcription, timers and spoken replies. Genie AI owns the API, model routing, skills and memory. Run one voice client per machine. It uses the existing Genie API token and needs no second assistant server.
+
+Run setup once after upgrading to the separate client. From the Genie-AI checkout on Windows with Python 3.12, run these commands in PowerShell.
 
 ```powershell
 .\scripts\setup_voice_windows.ps1 -WarmModel

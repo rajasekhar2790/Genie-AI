@@ -1,7 +1,3 @@
-# Genie Desktop Voice Companion
+# Genie Voice launcher
 
-This companion runs **on the Windows host**, not inside Docker. That is intentional: Windows owns the microphone, speakers and desktop APIs, while the Genie API remains isolated in Docker/WSL.
-
-Core behavior adapted from `thiruking/ultron-voice` (Apache-2.0): local faster-whisper STT, wake-phrase tolerance, quiet-microphone gain, speaker echo-tail suppression, Windows microphone-level repair, and privacy redaction before text reaches a model.
-
-See `docs/VOICE_DESKTOP.md` for installation and security details.
+The Windows client lives in [Genie-Voice](https://github.com/rajasekhar2790/Genie-Voice). Run the [Windows setup](../docs/VOICE_DESKTOP.md) once after upgrading. The launcher verifies the pinned client and passes the existing Genie configuration path. Run only one microphone client per host.

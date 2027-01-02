@@ -273,7 +273,7 @@ export default function App() {
             <small>{voiceStatus?.connected?`Last heartbeat ${voiceStatus.last_seen_seconds_ago ?? 0}s ago`:'Run the host companion to establish a heartbeat.'}</small>
           </article>
           <article className="dataCard"><strong>Install / start</strong>
-            <p><code>powershell -ExecutionPolicy Bypass -File .\scripts\setup_voice_windows.ps1 -FixMicLevel -WarmModel</code></p>
+            <p><code>.\scripts\setup_voice_windows.ps1 -WarmModel</code></p>
             <p><code>.\.venv-voice\Scripts\python.exe .\desktop_voice\genie_voice.py</code></p>
             <small>Desktop mutations are deliberately disabled in v0.6.0; voice uses the existing Genie approval/security boundary.</small>
           </article>

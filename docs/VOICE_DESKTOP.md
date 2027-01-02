@@ -23,10 +23,10 @@ Microphone audio is not uploaded by the companion. Only redacted transcript text
 From the Genie directory in **PowerShell**:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\setup_voice_windows.ps1 -FixMicLevel -WarmModel
+.\scripts\setup_voice_windows.ps1 -WarmModel
 ```
 
-The script creates `.venv-voice` and installs the host-only dependencies. It does not overwrite `.env` or your Docker volumes.
+Run setup again after upgrading from the bundled client. The launcher downloads [Genie-Voice](https://github.com/rajasekhar2790/Genie-Voice) at a pinned commit, verifies its SHA-256 checksums and installs the host dependencies inside `.venv-voice`. Stop any previous client first. The optional `-FixMicLevel` flag unmutes the microphone and sets its level to 100%. It does not overwrite `.env` or your Docker volumes.
 
 List available microphones:
 
